@@ -4,20 +4,139 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行： 
+Plan: 36 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + api_gateway_url            = (known after apply)
+  + aws_account_id             = "<ACCOUNT_ID>"
+  + aws_region                 = "us-east-1"
+  + chat_api_endpoint          = (known after apply)
+  + chat_lambda_function_name  = "simplechat-chat"
+  + cloudfront_distribution_id = (known after apply)
+  + cloudfront_url             = (known after apply)
+  + model_id                   = "us.amazon.nova-lite-v1:0"
+  + user_pool_client_id        = (known after apply)
+  + user_pool_id               = (known after apply)
+  + website_bucket_name        = (known after apply)
+
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "i2+E1BjWjPbR/epVBL9zyipYNUwFNI/aiULW4oGIrTw="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
+
+  # aws_lambda_permission.api_gateway will be created
+  + resource "aws_lambda_permission" "api_gateway" {
+      + action              = "lambda:InvokeFunction"
+      + function_name       = "simplechat-chat"
+      + id                  = (known after apply)
+      + principal           = "apigateway.amazonaws.com"
+      + region              = "us-east-1"
+      + source_arn          = (known after apply)
+      + statement_id        = "AllowAPIGatewayInvoke"
+      + statement_id_prefix = (known after apply)
+    }
+
+  # aws_s3_bucket.website will be created
+  + resource "aws_s3_bucket" "website" {
+      + acceleration_status         = (known after apply)
+      + acl                         = (known after apply)
+      + arn                         = (known after apply)
+      + bucket                      = (known after apply)
+      + bucket_domain_name          = (known after apply)
+      + bucket_namespace            = (known after apply)
+      + bucket_prefix               = "simplechat-web-"
+      + bucket_region               = (known after apply)
+      + bucket_regional_domain_name = (known after apply)
+      + force_destroy               = true
+      + hosted_zone_id              = (known after apply)
+      + id                          = (known after apply)
+      + object_lock_enabled         = (known after apply)
+      + policy                      = (known after apply)
+      + region                      = "us-east-1"
+      + request_payer               = (known after apply)
+      + tags_all                    = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + website_domain              = (known after apply)
+      + website_endpoint            = (known after apply)
+
+      + cors_rule (known after apply)
+
+      + grant (known after apply)
+
+      + lifecycle_rule (known after apply)
+
+      + logging (known after apply)
+
+      + object_lock_configuration (known after apply)
+
+      + replication_configuration (known after apply)
+
+      + server_side_encryption_configuration (known after apply)
+
+      + versioning (known after apply)
+
+      + website (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
-- STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
+- STEP 4 の apply の最後の行： Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`： "E2WIUCJS2IZBUZ"
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）： Error: No valid credential sources found
+- STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）： 
 
 ```text
-
+2026-12-01T07:35:17.874000+00:00 2026/12/01/[$LATEST]d73c15f7cb5245118a4bbf6e542bf0fd Using model: us.amazon.nova-lite-v1:0
+2026-12-01T07:35:18.547000+00:00 2026/12/01/[$LATEST]d73c15f7cb5245118a4bbf6e542bf0fd Bedrock response: {"output": {"message": {"content": [{"text": "こんにちは！今日はどんなことをお手伝いできますか？質問や話したいことがありましたら、ぜひ教えてくださいね。😊"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 2, "outputTokens": 29, "totalTokens": 31, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-01T07:35:18.555000+00:00 2026/12/01/[$LATEST]d73c15f7cb5245118a4bbf6e542bf0fd REPORT RequestId: 6a9cf4a4-2270-40a4-98a8-ddd9b2e55433    Duration: 2438.39 ms Billed Duration: 2722 ms Memory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 282.69 ms
 ```
 
 - 気づき・疑問：
@@ -29,8 +148,15 @@
 - どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+"usage": {"inputTokens": 178, "outputTokens": 333, "totalTokens": 511, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}
+"us.amazon.nova-lite-v1:0"
+Amazon Nova Lite	imnput: USD 0.06	output: USD 0.24
+利用者 100 人 × 1 日 10 回 × 20 日 = 20,000 回
+推論の月額 = 質問数 ×（入力トークン数 × 入力単価 ＋ 出力トークン数 × 出力単価）  
+= 20,000 ×（300 × 0.06 ＋ 500 × 0.24）/ 1,000,000  =  USD 2.76
+
+- AI ツールを使った箇所と、自分で確かめた範囲：自分で実施
+- 気づき・疑問： ごく簡単なやり取りを100人規模で実施したとして、月に数ドル程度に抑えられることが意外だった。
 
 ### 実装 の記録
 
