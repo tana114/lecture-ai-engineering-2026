@@ -145,7 +145,7 @@ Changes to Outputs:
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：実装 / 発展1 / 発展2
+- どこまで進んだか：発展1 / 発展2
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
 "usage": {"inputTokens": 178, "outputTokens": 333, "totalTokens": 511, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}
@@ -199,12 +199,26 @@ us.amazon.nova-micro-v1:0
 
 <!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
 
-- 接続先と、使ったモデル：
-- API の仕様（認証・リクエストとレスポンスの形）：
-- API キーの渡し方：
-- 観測した失敗と、その原因・修正の根拠：
+- 接続先と、使ったモデル： gemini-3.5-flash-lite
+- API の仕様（認証・リクエストとレスポンスの形）：Gemini API の generateContent に JSON（contents・generationConfig）を POST し、candidates[].content.parts[].text から回答を取得する。
+- API キーの渡し方：API キーは Secrets Manager に保存し、Lambda が ARN を使って取得した値を x-goog-api-key ヘッダーで送信する。
+- 観測した失敗と、その原因・修正の根拠：同じ質問をしてみた
+> 1984年に佐賀県で開催された「第1回国際カッパ相撲大会」についてですね。
+>
+> 実は、この「国際カッパ相撲大会」は、佐賀県の地域おこしや観光PRの一環として企画された非常にユニークなイベント（いわゆる珍大会・ご当地イベントの一つ）ですが、**「第1回」の正確な優勝者や、当時の詳細な大会エピソードに関するまとまった公式記録は、現在インターネット上や一般的な史料ではほとんど確認できない**のが実情です。
+>
+> 当時の地方自治体のイベントや、昭和のユニークな町おこしブームの中で開催されたため、詳細な記録がデジタルアーカイブに残っていない可能性が高いです。
+>
+> ちなみに、佐賀県（特に小城市の「牛津川」など）は、昔からカッパの伝説（河童の郷）が残る地域が多く、こうしたカッパをモチーフにしたイベントは、当時の日本全国で流行していた「ふるさと創生」のムードを反映した微笑ましいものでした。
+>
+> もし特定の新聞記事やローカルな資料をお持ちでしたら、その内容を教えていただければ、さらに詳しくお答えできるかもしれません！
+
 - 動作の結果（Lambda のログなど）：
-- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
+2026-12-02T04:22:50.634000+00:00 2026/12/02/[$LATEST]36b4c1d3f7974a54acd731550add964e Using model: gemini-3.5-flash-lite
+2026-12-02T04:22:50.634000+00:00 2026/12/02/[$LATEST]36b4c1d3f7974a54acd731550add964e Calling Bedrock invoke_model API with payload: {"contents": [{"role": "user", "parts": [{"text": "こんんちは"}]}, {"role": "model", "parts": [{"text": "こんにちは！何かお手伝いできることはありますか？"}]}, {"role": "user", "parts": [{"text": "1984年に日本の佐賀県で開催された「第1回国際カッパ相撲大会」の優勝者と、当時の大会エピソードを簡単に教えてください。"}]}], "generationConfig": {"maxOutputTokens": 512, "temperature": 0.7, "topP": 0.9}}
+2026-12-02T04:22:50.634000+00:00 2026/12/02/[$LATEST]36b4c1d3f7974a54acd731550add964e Calling Gemini generateContent API
+2026-12-02T04:22:52.153000+00:00 2026/12/02/[$LATEST]36b4c1d3f7974a54acd731550add964e END RequestId: 
+2026-12-02T04:22:52.153000+00:00 2026/12/02/[$LATEST]36b4c1d3f7974a54acd731550add964e REPORT RequestId:     Duration: 1523.55 ms    Billed Duration: 1524 ms Memory Size: 128 MB     Max Memory Used: 92 MB
 
 ### 発展2 の記録
 
