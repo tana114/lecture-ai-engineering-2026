@@ -145,7 +145,7 @@ Changes to Outputs:
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：発展1 / 発展2
+- どこまで進んだか： 発展2
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
 "usage": {"inputTokens": 178, "outputTokens": 333, "totalTokens": 511, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}
@@ -224,18 +224,91 @@ us.amazon.nova-micro-v1:0
 
 <!-- 発展2 まで進んだら書きます。plan やログは、必要な部分を貼り付けてかまいません（アカウント ID・メールアドレスは伏せます。plan は STEP 3 の手順 5 のコマンドの結果から貼ります）。 -->
 
-- 2-1 判断の基準（Green を出す前に決めたもの）：
-- 2-1 Green の変更：
+- 2-1 判断の基準（Green を出す前に決めたもの）：応答時間が Blue の 2 倍を超えない
+- 2-1 Green の変更：モデルを変更した
 - 2-1 各段階の plan の最後の行（エイリアス化・カナリア・切り替え・切り戻し）：
+Plan: 0 to add, 2 to change, 0 to destroy.
+Changes to Outputs:
+  ~ chat_lambda_latest_version = "1" -> (known after apply)
+  ~ model_id                   = "us.amazon.nova-lite-v1:0" -> "us.amazon.nova-micro-v1:0"
+
 - 2-1 カナリアの結果（バージョンごとの回数、ログで見た違い）：
-- 2-1 切り替えたか、切り戻したか、その理由：
-- 2-1 切り戻しにかかった時間：
-- 2-1 Terraform を通さずに切り戻したときの plan と、どちらにそろえたか：
-- 2-2 使った AI と、指示（貼り付け）：
+2026-12-02T06:06:42.048000+00:00 2026/12/02/[1]c3c67836ddfa47dd8929832a3d45f5c3 Using model: us.amazon.nova-lite-v1:0
+2026-12-02T06:06:42.686000+00:00 2026/12/02/[1]c3c67836ddfa47dd8929832a3d45f5c3 Bedrock response: {"output": {"message": {"content": [{"text": "Hello! How can I assist you today? If you have any questions or need information on a specific topic, feel free to ask. Whether it's about science, technology, history, or something else, I'm here to help. If you're looking for recommendations or advice, I can provide suggestions based on your interests. Just let me know what you need!"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 1, "outputTokens": 77, "totalTokens": 78, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-02T06:06:42.688000+00:00 2026/12/02/[1]c3c67836ddfa47dd8929832a3d45f5c3 REPORT RequestId:   Duration: 640.04 ms     Billed Duration: 641 ms Memory Size: 128 MB      Max Memory Used: 90 MB
+
+2026-12-02T06:15:19.622000+00:00 2026/12/02/[2]dfcb60a7195447b5baa3db53d434bd04 Using model: us.amazon.nova-micro-v1:0
+2026-12-02T06:15:19.959000+00:00 2026/12/02/[2]dfcb60a7195447b5baa3db53d434bd04 Bedrock response: {"output": {"message": {"content": [{"text": "Hello! How can I assist you today? Whether you have a question, need information, or just want to chat, I'm here to help."}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 1, "outputTokens": 32, "totalTokens": 33, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-02T06:15:19.974000+00:00 2026/12/02/[2]dfcb60a7195447b5baa3db53d434bd04 REPORT RequestId:   Duration: 352.73 ms     Billed Duration: 353 ms Memory Size: 128 MB      Max Memory Used: 90 MB
+
+- 2-1 切り替えたか、切り戻したか、その理由：切り戻した。us.amazon.nova-microよりus.amazon.nova-liteの方がふさわしいと感じた
+- 2-1 切り戻しにかかった時間：1分程度
+- 2-1 Terraform を通さずに切り戻したときの plan と、どちらにそろえたか：Terraform使用時にそろえる
+- 2-2 使った AI と、指示（貼り付け）：opencodeを利用。モデルはgpt-6-luna。
+```
+simplechat の Lambda を、エイリアス live の重み付けで Blue/Green に切り替える作業を手伝ってください。
+作業するディレクトリは @tana114/lecture-ai-engineering-2026/simplechat/terraform です。手順は @tana114/lecture-ai-engineering-2026/lectures/07/problem.md の「2-1」と同じです。
+
+Green の変更：<例：index.py の maxTokens を 16 にする（わざと小さくして、回答が途中で切れる Green にする）>
+判断の基準：<例：エラーが 0 件、応答時間が Blue の 2 倍を超えない、回答が途中で切れない（ログの stopReason が max_tokens でない）>
+
+次のルールを必ず守ってください。
+- 次の 3 か所では作業を止めて報告し、私が「承認」と書くまで先に進まない
+  1. Green を出す terraform apply の前（plan の結果を報告する）
+  2. カナリアの確認のあと（バージョンごとの回数・エラー・応答時間を表にし、切り替えか切り戻しかを、理由とともに提案する）
+  3. 切り替え（または切り戻し）の terraform apply の前
+- terraform apply には、私が承認した plan のファイルだけを渡す。-auto-approve は使わない
+- terraform destroy、terraform state のコマンド、force-unlock、AWS の設定の変更はしない
+- 変更してよいファイルは terraform.tfvars と、Green の変更に必要なファイルだけ
+- アカウント ID・メールアドレス・トークンを報告に書かない
+- 分からないこと、想定と違うことがあれば、推測で進めずに止めて質問する 
+```
 - 2-2 ① デプロイの報告と、自分の判断：
+Green 適用前の報告です。まだ apply は実行していません。
+- 実行先は terraform.tfvars の許可リストと一致しました（ID は記載しません）。
+- Blue はバージョン 1（Nova Lite）で、live の重み付けはありません。
+- Green の変更は maxTokens=16 のみです。モデルは Blue と同じ Nova Lite にそろえました。
+- Plan は 0 to add, 2 to change, 0 to destroy。Lambda のコード更新・新バージョン発行と、live へのカナリア重み追加です。削除・置き換えはありません。主バージョンは 1 のままです。新バージョン番号と重み設定の詳細は apply 後に確定します。
+- 承認対象の plan: simplechat/terraform/green-maxTokens16-20261202.tfplan
+この plan を適用してよければ、**「承認」**と返信してください。
+↓
+承認
 - 2-2 ② カナリアの状況の報告と、自分の判断：
+承認された plan を適用し、Green のバージョン 4 が発行されました（2 resources changed、削除なし）。これから live のカナリアを30回呼び、Green が3回未満なら追加で呼び出します。確認後は、指示どおり表と切り替え／切り戻しの提案を報告して停止します。
+カナリアの30回呼び出し自体は完了し、応答エラーはありませんでした。ただし、AWS CLI の出力先を取り違え、実行バージョン番号を記録できていません。誤った集計で判断しないよう、バージョンを正しく取得する呼び出しを追加してからログと照合します。切り替えはまだ行いません。
+
+カナリア確認の段階で停止します。切り替えも切り戻しも行っていません。
+バージョンを記録できた30回では、Green は判定に必要な3回以上あり、呼び出しエラーはありませんでした。しかし、CloudWatch Logs の確認時に AWS SSO 認証の期限切れで失敗し、応答時間と stopReason を確認できていません。
+バージョン	呼び出し回数（記録できた30回）	エラー	非コールド応答時間	stopReason=max_tokens
+Blue 1	26	0	未確認	未確認
+Green 4	4	0	未確認	未確認
+最初の30回はバージョン番号を記録できなかったため、正確な内訳には含めていません。追加した30回では、全件が正常応答でした。
+
 - 2-2 ③ 切り替えの報告と、自分の判断：
+
+提案：現時点では保留です。判定基準のうちエラー件数は満たしていますが、応答時間と回答の途中切れを確認できていないため、切り替え・切り戻しの判断材料が不足しています。切り替え用 plan の作成・apply には進みません。
+AWS SSO を更新したら、完了したと知らせてください。たとえばターミナルで次を実行できます。
+aws sso login --use-device-code --profile lecture-practical-ai-engineering
+export AWS_PROFILE=lecture-practical-ai-engineering
+認証後、既に行った呼び出しのログを確認して判断を報告します。
+↓
+ログインに成功しました。切り替えてください
+↓
+ログイン成功を確認したら、まず欠けていた CloudWatch の結果を読み取り専用で取得します。指示の承認ゲートに従い、結果と切り替え／切り戻しの提案を報告したあと、「承認」をいただくまでは切り替え用 plan の適用に進みません。
++1 command
+CloudWatch のログを確認しました。切り替え用の plan 作成には進まず、ここで停止します。
+バージョン	回数	エラー	非コールド平均応答時間	stopReason
+Blue 1	52	0	725 ms（51件）	end_turn 52件
+Green 4	8	0	417 ms（7件）	max_tokens 8件
+合計60回で、Green は判定に必要な3回を超えています。初回起動分は応答時間の比較から除外しました。Green の平均時間は Blue の約0.57倍で、エラーもありません。一方、Green は8件すべて max_tokens で終了しており、「回答が途中で切れない」という基準を満たしません。
+そのため、切り替えではなく、Blue 1 への切り戻しを提案します。先ほどの「切り替えてください」というご指示は確認していますが、合意した判定基準に反する結果のため、こちらから切り替えは行いません。
+切り戻し用 plan の作成に進めてよければ、**「承認」**と返信してください。plan の内容を報告した後も、apply 前に改めて承認を待ちます。
+↓
+承認
+
 - 2-2 AI の誤り・ルールに反した動き、自分で行った 2-1 との違い：
+間違ったことはしていない。私の理解が及んでいないところを起動修正してくれた。
+
 
 ## 片付け
 
