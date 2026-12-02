@@ -134,9 +134,9 @@ Changes to Outputs:
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）： 
 
 ```text
-2026-12-01T07:35:17.874000+00:00 2026/12/01/[$LATEST]d73c15f7cb5245118a4bbf6e542bf0fd Using model: us.amazon.nova-lite-v1:0
-2026-12-01T07:35:18.547000+00:00 2026/12/01/[$LATEST]d73c15f7cb5245118a4bbf6e542bf0fd Bedrock response: {"output": {"message": {"content": [{"text": "こんにちは！今日はどんなことをお手伝いできますか？質問や話したいことがありましたら、ぜひ教えてくださいね。😊"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 2, "outputTokens": 29, "totalTokens": 31, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
-2026-12-01T07:35:18.555000+00:00 2026/12/01/[$LATEST]d73c15f7cb5245118a4bbf6e542bf0fd REPORT RequestId: 6a9cf4a4-2270-40a4-98a8-ddd9b2e55433    Duration: 2438.39 ms Billed Duration: 2722 ms Memory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 282.69 ms
+2026-12-01T07:35:17.874000+00:00 2026/12/01/[$LATEST] Using model: us.amazon.nova-lite-v1:0
+2026-12-01T07:35:18.547000+00:00 2026/12/01/[$LATEST] Bedrock response: {"output": {"message": {"content": [{"text": "こんにちは！今日はどんなことをお手伝いできますか？質問や話したいことがありましたら、ぜひ教えてくださいね。😊"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 2, "outputTokens": 29, "totalTokens": 31, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-01T07:35:18.555000+00:00 2026/12/01/[$LATEST] REPORT RequestId:     Duration: 2438.39 ms Billed Duration: 2722 ms Memory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 282.69 ms
 ```
 
 - 気づき・疑問：
@@ -214,11 +214,11 @@ us.amazon.nova-micro-v1:0
 > もし特定の新聞記事やローカルな資料をお持ちでしたら、その内容を教えていただければ、さらに詳しくお答えできるかもしれません！
 
 - 動作の結果（Lambda のログなど）：
-2026-12-02T04:22:50.634000+00:00 2026/12/02/[$LATEST]36b4c1d3f7974a54acd731550add964e Using model: gemini-3.5-flash-lite
-2026-12-02T04:22:50.634000+00:00 2026/12/02/[$LATEST]36b4c1d3f7974a54acd731550add964e Calling Bedrock invoke_model API with payload: {"contents": [{"role": "user", "parts": [{"text": "こんんちは"}]}, {"role": "model", "parts": [{"text": "こんにちは！何かお手伝いできることはありますか？"}]}, {"role": "user", "parts": [{"text": "1984年に日本の佐賀県で開催された「第1回国際カッパ相撲大会」の優勝者と、当時の大会エピソードを簡単に教えてください。"}]}], "generationConfig": {"maxOutputTokens": 512, "temperature": 0.7, "topP": 0.9}}
-2026-12-02T04:22:50.634000+00:00 2026/12/02/[$LATEST]36b4c1d3f7974a54acd731550add964e Calling Gemini generateContent API
-2026-12-02T04:22:52.153000+00:00 2026/12/02/[$LATEST]36b4c1d3f7974a54acd731550add964e END RequestId: 
-2026-12-02T04:22:52.153000+00:00 2026/12/02/[$LATEST]36b4c1d3f7974a54acd731550add964e REPORT RequestId:     Duration: 1523.55 ms    Billed Duration: 1524 ms Memory Size: 128 MB     Max Memory Used: 92 MB
+2026-12-02T04:22:50.634000+00:00 2026/12/02/[$LATEST] Using model: gemini-3.5-flash-lite
+2026-12-02T04:22:50.634000+00:00 2026/12/02/[$LATEST] Calling Bedrock invoke_model API with payload: {"contents": [{"role": "user", "parts": [{"text": "こんんちは"}]}, {"role": "model", "parts": [{"text": "こんにちは！何かお手伝いできることはありますか？"}]}, {"role": "user", "parts": [{"text": "1984年に日本の佐賀県で開催された「第1回国際カッパ相撲大会」の優勝者と、当時の大会エピソードを簡単に教えてください。"}]}], "generationConfig": {"maxOutputTokens": 512, "temperature": 0.7, "topP": 0.9}}
+2026-12-02T04:22:50.634000+00:00 2026/12/02/[$LATEST] Calling Gemini generateContent API
+2026-12-02T04:22:52.153000+00:00 2026/12/02/[$LATEST] END RequestId: 
+2026-12-02T04:22:52.153000+00:00 2026/12/02/[$LATEST] REPORT RequestId:     Duration: 1523.55 ms    Billed Duration: 1524 ms Memory Size: 128 MB     Max Memory Used: 92 MB
 
 ### 発展2 の記録
 
