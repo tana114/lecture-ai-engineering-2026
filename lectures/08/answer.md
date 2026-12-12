@@ -29,24 +29,39 @@ step 1 :
 
 <!-- 基礎・実装・発展のどれか1つに取り組めば完了です。 -->
 
-- 取り組んだレベル：基礎 / 実装 / 発展
+- 取り組んだレベル：実装 / 発展
 - やったこと：
 モデルをgemini-3.1-flash-liteに変更した
 - 結果：
-[条件] モデル gemini-3.1-flash-lite ／ 指示 b922c00126d0 ／ 評価セット data/eval/lec08_regression.jsonl v1 ／ コミット 9975018
+
+ページ付き出典（1出典に複数ページ可）を取り出す正規表現を追加し、取り出したページが、すべて retrieved に含まれていれば合格とするルールを、返す辞書に加えた（名前："cited_pages_retrieved"）
+
+
+$ uv run python -c "from app.gate import check_answer; print(check_answer('固定します（第2回・PDF p.52）', ['search_materials'], [], 2, {(2, 52)}))"
+{'citation': True, 'searched': True, 'no_search_error': True, 'expected_lecture': True, 'cited_pages_retrieved': True}
+
+$ uv run python -c "from app.gate import check_answer; print(check_answer('固定します（第2回・PDF p.99）', ['search_materials'], [], 2, {(2, 52)}))"
+{'citation': True, 'searched': True, 'no_search_error': True, 'expected_lecture': True, 'cited_pages_retrieved': False}
+
+$ uv run --with mlflow==3.18.0 python -m app.gate --name ルールを追加
+[条件] モデル gemini-3.5-flash-lite ／ 指示 b922c00126d0 ／ 評価セット data/eval/lec08_regression.jsonl v1 ／ コミット 1647754（未コミットの変更あり）
 [段階0] テストを実行します（LLM を呼びません）
-  28 passed in 61.62s (0:01:01)
-  ベースラインから変わったもの: モデル（答えが変わりうるので、段階1で測る必要があります）
+  28 passed in 53.46s
+  ベースラインから変わったもの: なし（答えを決めるものは同じです。CI なら段階1を省けます）
 [段階1] 退行ケース 3 件で回答を作り、ルールで判定します（LLM を呼びます）
-  --- 1 回目 ---
+  lec01-5steps   出典 ✓  検索 ✓  検索エラーなし ✓  根拠の回 ✓  出典のページ ✓  → 合格（モデル応答 2 回・3.5 秒）
+  lec02-lora     出典 ✓  検索 ✓  検索エラーなし ✓  根拠の回 ✓  出典のページ ✓  → 合格（モデル応答 2 回・2.6 秒）
   モデルが混み合っています（503）。少し待ってから再実行してください。（30 秒待って再実行します）
-  モデルが混み合っています（503）。少し待ってから再実行してください。（30 秒待って再実行します）
-モデルが混み合っています（503）。少し待ってから再実行してください。
-2026/12/10 08:36:18 INFO mlflow.tracing.export.async_export_queue: Flushing the async trace logging queue before program exit. This may take a while...
-
-
-MLflowの結果
-status_code: 503, model_name: gemini-3.1-flash-lite, body: {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}
+  lec03-loop     出典 ✓  検索 ✓  検索エラーなし ✓  根拠の回 ✓  出典のページ ✓  → 合格（モデル応答 2 回・2.7 秒）
+[集計]
+  退行ケースの合格率: 1.00（ベースライン 1.00 ± 0.00）
+  出典付与率: 1.00（ベースライン 1.00 ± 0.00）
+  検索エラーの割合: 0.00（ベースライン 0.00）
+  1回の質問のモデル応答: 2.00（ベースライン 2.33）
+  1回の質問の時間: 平均 2.9 秒・中央値 2.7 秒・最大 3.5 秒（ベースライン 平均 2.6 秒）
+[判定] 合格：退行ケースはすべて合格しました
+[run] MLflow に記録しました（experiment: lec08-gate ／ run: ルールを追加）
 
 - 気づき・疑問：
-軽量モデルにアクセスが集中しており接続が不安定なようである。障害のときの切り替え先として採用するには問題があると判断する。
+
+LLMが必須ではないチェックに関しては、ルールベースで確認した方がコストや再現性の面でも有利であると感じた。
